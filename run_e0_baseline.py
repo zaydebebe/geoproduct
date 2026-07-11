@@ -29,19 +29,27 @@ QUERIES = [
 
 
 async def main():
+    from collections import Counter
+
     crawl = "--no-crawl" not in sys.argv
     limit = len(QUERIES)
     if "--limit" in sys.argv:
         limit = int(sys.argv[sys.argv.index("--limit") + 1])
+    target = "Grand Fleet Logistics"
+    if "--target" in sys.argv:
+        target = sys.argv[sys.argv.index("--target") + 1]
     queries = QUERIES[:limit]
 
     print(f">> engine: open answer-engine (proxy) | model: {DEFAULT_MODEL} | crawl: {crawl}")
-    print(f">> running {len(queries)} queries\n")
+    print(f">> target company: {target!r} | {len(queries)} queries\n")
 
     rows = []
     appears = 0
+    leaderboard = Counter()
     for i, q in enumerate(queries, 1):
-        r = await answer_query(q, crawl=crawl)
+        r = await answer_query(q, business_name=target, crawl=crawl)
+        for b in r.businesses:
+            leaderboard[b.strip()] += 1
         if r.error:
             status = f"ERROR: {r.error}"
         elif r.appears:
@@ -49,15 +57,19 @@ async def main():
             appears += 1
         else:
             status = "absent"
-        comps = ", ".join(r.competitors[:4]) if r.competitors else ("—" if not r.error else "")
-        rows.append((i, q, status, comps))
-        print(f"{i:2}. {q}\n    {status} | competitors: {comps}\n", flush=True)
+        named = ", ".join(r.businesses[:6]) if r.businesses else ("—" if not r.error else "")
+        rows.append((i, q, status, named))
+        print(f"{i:2}. {q}\n    [{target}] {status} | named: {named}\n", flush=True)
 
-    print(f"\n=== Share-of-Answer (open proxy): {appears}/{len(queries)} ===\n")
-    print(f"| # | Query | Open-engine ({DEFAULT_MODEL}) result | Competitors surfaced |")
+    print(f"\n=== Share-of-Answer for {target!r} (open proxy): {appears}/{len(queries)} ===\n")
+    print(f"| # | Query | {target} | Businesses named |")
     print("|---|---|---|---|")
     for i, q, s, c in rows:
         print(f"| {i} | {q} | {s} | {c} |")
+
+    print(f"\n=== Leaderboard — most AI-recommended businesses across {len(queries)} queries ===")
+    for name, cnt in leaderboard.most_common(15):
+        print(f"  {cnt:2}/{len(queries)}  {name}")
 
 
 if __name__ == "__main__":

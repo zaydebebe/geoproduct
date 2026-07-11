@@ -80,7 +80,7 @@ def synthesize(query: str, context: str, model: str = DEFAULT_MODEL) -> str:
     """Local LLM (LM Studio) answers like an AI search engine and returns strict JSON."""
     system = (
         "You are a local-business recommendation assistant, like an AI search answer engine. "
-        "Using ONLY the provided web context, answer the question by naming specific real "
+        "Using ONLY the provided web context, answer the question by naming up to 8 specific real "
         "businesses you would recommend, best first. Return STRICT JSON and nothing else: "
         '{"answer": "<2-3 sentences>", "businesses": ["Business Name", ...]}. '
         "If the context names no relevant businesses, return an empty list."
@@ -150,10 +150,11 @@ async def answer_query(
         if res.businesses or res.answer:
             break
     bn = business_name.lower()
-    res.appears = any(bn in b.lower() or "grand fleet" in b.lower() for b in res.businesses) or (
-        "grand fleet" in res.answer.lower()
-    )
-    res.competitors = [
-        b for b in res.businesses if "grand fleet" not in b.lower() and bn not in b.lower()
-    ]
+
+    def _match(name: str) -> bool:
+        n = name.lower()
+        return bn in n or n in bn  # handles "Grand Fleet" vs "Grand Fleet Logistics" etc.
+
+    res.appears = any(_match(b) for b in res.businesses) or bn in res.answer.lower()
+    res.competitors = [b for b in res.businesses if not _match(b)]
     return res
