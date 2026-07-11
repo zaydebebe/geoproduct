@@ -149,12 +149,19 @@ async def answer_query(
         res.answer, res.businesses = parse_answer(content)
         if res.businesses or res.answer:
             break
-    bn = business_name.lower()
+    # Brand-key match (integrity audit fix): the distinctive first tokens of the
+    # name, word-boundary matched. The old bidirectional substring test produced
+    # false positives — a business named "Logistics"/"Grand" matched "Grand Fleet
+    # Logistics", and one false positive flips a rare-event 0/10 test to "working".
+    _generic = {"the", "llc", "inc", "co", "company", "services", "service",
+                "transportation", "limousine", "limo", "car", "chauffeur", "atlanta"}
+    _words = [w for w in re.findall(r"[a-z0-9]+", business_name.lower()) if w not in _generic]
+    _key = " ".join(_words[:2]) if _words else business_name.lower()
+    _key_re = re.compile(r"\b" + re.escape(_key) + r"\b")
 
     def _match(name: str) -> bool:
-        n = name.lower()
-        return bn in n or n in bn  # handles "Grand Fleet" vs "Grand Fleet Logistics" etc.
+        return bool(_key_re.search(name.lower()))
 
-    res.appears = any(_match(b) for b in res.businesses) or bn in res.answer.lower()
+    res.appears = any(_match(b) for b in res.businesses) or bool(_key_re.search(res.answer.lower()))
     res.competitors = [b for b in res.businesses if not _match(b)]
     return res
