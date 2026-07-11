@@ -225,3 +225,66 @@ class PageGenerator:
         filepath = path / filename
         filepath.write_text(html)
         return str(filepath)
+
+
+@dataclass
+class FAQItem:
+    """One question/answer pair for an FAQ page."""
+    question: str
+    answer: str  # may contain inline HTML
+
+
+def generate_faq_page(
+    business_name: str,
+    city: str,
+    faqs: List[FAQItem],
+    canonical: str = "",
+    intro: str = "",
+) -> str:
+    """Generate an FAQ page with FAQPage JSON-LD — the format AI answer engines cite most.
+
+    Answer-shaped Q&A + FAQPage structured data maps directly to how generative engines
+    assemble answers (empirically the strongest content format for AI citation).
+    """
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "name": f"{business_name} — Frequently Asked Questions",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": f.question,
+                "acceptedAnswer": {"@type": "Answer", "text": f.answer},
+            }
+            for f in faqs
+        ],
+    }
+    items_html = ""
+    for f in faqs:
+        items_html += f"""
+    <section class="faq" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <h2 itemprop="name">{f.question}</h2>
+        <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <div itemprop="text">{f.answer}</div>
+        </div>
+    </section>"""
+    canon = f'\n    <link rel="canonical" href="{canonical}">' if canonical else ""
+    intro_html = f"<p>{intro}</p>" if intro else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{business_name} FAQ | {city} Black Car &amp; Chauffeur Service Questions</title>
+    <meta name="description" content="Answers about {business_name}, {city} black car and chauffeur service: airport transfers, pricing, 24/7 availability, service areas, licensing.">
+    <meta name="robots" content="index, follow">{canon}
+    <script type="application/ld+json">
+{json.dumps(schema, indent=2)}
+    </script>
+</head>
+<body>
+    <header><h1>{business_name} — Frequently Asked Questions</h1>{intro_html}</header>
+{items_html}
+    <footer><p><a href="/">Home</a> &middot; <a href="/about">About</a></p></footer>
+</body>
+</html>"""

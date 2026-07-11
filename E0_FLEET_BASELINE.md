@@ -86,6 +86,55 @@ Ran the same 10 queries with `--target "Blacklane"`. **Blacklane: 0/10** — a g
 
 ---
 
+### 3-run averaged baseline (stabilized, 2026-07-11)
+
+Ran the 10 queries ×3 (`--repeat 3` = 30 answers) to cut single-run noise. **The averaging changed the ranking** — single runs overstated EarthTran.
+
+**Grand Fleet Logistics: 0.0 / 10** — absent in 0/3 runs on every query. A solid, repeatable **zero**.
+
+**De-noised leaderboard** (avg appearances per 10 queries):
+
+| Avg /10 | Company |
+|---|---|
+| ~2.7 | **Chauffeurs Lane** |
+| ~2.7 | **United Global** (combining its two name variants: "…Airport Transportation & Chauffeur Services" + "…Limo") |
+| ~1.3 | 5 Star Rides · Mears |
+| ~1.0 | Action Limousine · Cowry Limousines · Ascend Executive · Brown Luxury · Premier Luxury · Elite Limo · Grand Limousine · Cooper Global |
+| ~0.7 | EarthTran Global Limousine · Elite Black Car Services · SUV On Demand · … |
+
+**Refined displacement targets:** **Chauffeurs Lane** and **United Global** are the genuine leaders (EarthTran, strong in single runs, settled mid-pack — the averaging worked).
+
+**Data-quality note:** the proxy fragments/duplicates names ("United Global…" split across 2 variants) and occasionally emits junk ("24 Hour Towing Services", generic slugs). Trust the top cluster; entity-normalize before acting on the long tail. Confirm against the real engines with the ChatGPT/Perplexity prompt.
+
+---
+
+### Real-engine check (ChatGPT with search, with citations) — operator-run, 2026-07-11
+
+Same 10 queries on **ChatGPT (web search on)**, which returned source citations. **This is the trustworthy measurement; the local proxy above is a rough free signal.**
+
+**Grand Fleet Logistics: 0/10 — confirmed on the real engine.** The proxy wasn't lying — you're genuinely invisible.
+
+**Real leaderboard (who actually wins Atlanta AI answers):**
+
+| Real /10 | Company |
+|---|---|
+| 9/10 | **Cooper Global Chauffeured Transportation** |
+| 8/10 | **EarthTran Global Limousine · Chauffeurs Lane · White Glove Transportation Services** |
+| 5/10 | Carey Atlanta · Greene Worldwide · LAAC Car Service · Action Worldwide · Atlantic Limousine |
+| 2/10 | Around Atlanta Limousines |
+
+**Proxy vs. real — how good was the free local tool?**
+- ✅ Got the call that matters right: Grand Fleet = 0, Chauffeurs Lane = top.
+- ❌ Overstated **United Global** (proxy ~2.7 → real **0/10** — a 9B artifact).
+- ❌ Understated **EarthTran** (proxy 0.7 → real 8/10) and **missed Cooper Global / White Glove** (real top-4).
+- **Verdict:** the proxy is a directionally-useful $0 signal but unreliable on specifics. Use the **real engine** for targets; use the proxy for cheap repeated deltas.
+
+**The mechanism (from the citations) — this is the GEO playbook to copy:** winners are cited via their **own optimized sites** (earthtranlimo.com, chauffeurslane.com, cooperglobal.com, greeneworldwidetransportation.com, wgtservices.com — several tagged `utm_source=chatgpt.com`), **review platforms** (BBB, Birdeye), and **Reddit** (r/Atlanta rec threads). Optimized own-site + review presence + community mentions.
+
+**True displacement targets:** Cooper Global (9), EarthTran (8), Chauffeurs Lane (8), White Glove (8).
+
+---
+
 ## Phase B: Optimization (to be done Jan 11–Jul 11 window)
 
 What the evidence says to do (from Pillar 2 / Section B of strategy packet):
