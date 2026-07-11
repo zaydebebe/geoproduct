@@ -92,41 +92,43 @@ def scan(url, name, query, max_pages, output_json):
 
 
 @main.command()
-@click.option("--name", "-n", required=True, help="Driver/business name")
-@click.option("--business", "-b", default="GrandFleet Logistics", help="Parent business name")
-@click.option("--neighborhood", default="Buckhead", help="Primary service neighborhood")
-@click.option("--city", default="Atlanta", help="City")
+@click.option("--name", "-n", required=True, help="Business or professional name")
+@click.option("--business", "-b", default="", help="Parent company name (optional)")
+@click.option("--type", "-t", "biz_type", default="LocalBusiness", help="Schema.org business type (LocalBusiness, ProfessionalService, Restaurant, Hotel, etc.)")
+@click.option("--neighborhood", default="", help="Primary service area or neighborhood")
+@click.option("--city", default="", help="City")
+@click.option("--state", default="", help="State (2-letter code)")
 @click.option("--phone", default="", help="Contact phone")
-@click.option("--vehicle", default="Black SUV", help="Vehicle type")
-@click.option("--experience", default=5, help="Years of experience")
-@click.option("--services", default="Airport Transfer,Hourly Service,Event Transportation", help="Comma-separated services")
+@click.option("--vehicle", default="", help="Vehicle type (for transportation) or product type")
+@click.option("--experience", default=5, help="Years in business")
+@click.option("--services", default="", help="Comma-separated services or products")
 @click.option("--specializations", default="", help="Comma-separated specializations")
 @click.option("--output-dir", default="output/pages", help="Output directory for HTML files")
-def page(name, business, neighborhood, city, phone, vehicle, experience, services, specializations, output_dir):
-    """Generate a GEO-optimized landing page for a driver or business."""
+def page(name, business, biz_type, neighborhood, city, state, phone, vehicle, experience, services, specializations, output_dir):
+    """Generate a GEO-optimized landing page for any business or professional."""
     generator = PageGenerator()
 
     driver = DriverPage(
         driver_name=name,
-        business_name=business,
-        neighborhood=neighborhood,
-        city=city,
+        business_name=business or name,
+        neighborhood=neighborhood or "",
+        city=city or "",
+        state=state or "",
         phone=phone,
-        vehicle_type=vehicle,
+        vehicle_type=vehicle or "",
         years_experience=experience,
-        services=[s.strip() for s in services.split(",")],
+        services=[s.strip() for s in services.split(",")] if services else [],
         specializations=[s.strip() for s in specializations.split(",")] if specializations else [],
-        testimonials=[
-            {"author": "Corporate Client", "text": f"Exceptional {vehicle} service. Always on time and professional."},
-            {"author": "Hotel Concierge", "text": f"Our go-to chauffeur for VIP guests in {neighborhood}."},
-        ],
+        testimonials=[],
     )
 
     path = generator.save_page(driver, output_dir)
     console.print(f"\n[bold green]✓[/bold green] Page generated: [bold]{path}[/bold]")
-    console.print(f"  Driver: {name}")
-    console.print(f"  Neighborhood: {neighborhood}, {city}")
-    console.print(f"  Services: {', '.join(driver.services)}")
+    console.print(f"  Name: {name}")
+    if neighborhood:
+        console.print(f"  Area: {neighborhood}, {city} {state}")
+    if services:
+        console.print(f"  Services: {', '.join(driver.services)}")
 
 
 @main.command()
