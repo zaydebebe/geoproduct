@@ -38,38 +38,44 @@ async def main():
     target = "Grand Fleet Logistics"
     if "--target" in sys.argv:
         target = sys.argv[sys.argv.index("--target") + 1]
+    repeat = 1
+    if "--repeat" in sys.argv:
+        repeat = int(sys.argv[sys.argv.index("--repeat") + 1])
     queries = QUERIES[:limit]
 
     print(f">> engine: open answer-engine (proxy) | model: {DEFAULT_MODEL} | crawl: {crawl}")
-    print(f">> target company: {target!r} | {len(queries)} queries\n")
+    print(f">> target: {target!r} | {len(queries)} queries x {repeat} run(s)\n")
 
     rows = []
-    appears = 0
-    leaderboard = Counter()
+    soa = 0.0
+    leaderboard = Counter()  # total mentions across all queries x runs
     for i, q in enumerate(queries, 1):
-        r = await answer_query(q, business_name=target, crawl=crawl)
-        for b in r.businesses:
-            leaderboard[b.strip()] += 1
-        if r.error:
-            status = f"ERROR: {r.error}"
-        elif r.appears:
-            status = "APPEARS"
-            appears += 1
-        else:
-            status = "absent"
-        named = ", ".join(r.businesses[:6]) if r.businesses else ("—" if not r.error else "")
-        rows.append((i, q, status, named))
-        print(f"{i:2}. {q}\n    [{target}] {status} | named: {named}\n", flush=True)
+        hits, errs, named = 0, 0, Counter()
+        for _ in range(repeat):
+            r = await answer_query(q, business_name=target, crawl=crawl)
+            if r.error:
+                errs += 1
+                continue
+            if r.appears:
+                hits += 1
+            for b in r.businesses:
+                leaderboard[b.strip()] += 1
+                named[b.strip()] += 1
+        soa += hits / repeat
+        mark = "APPEARS" if hits else ("absent" if errs < repeat else "ERROR")
+        top = ", ".join(n for n, _ in named.most_common(6)) or ("—" if errs < repeat else "(errors)")
+        rows.append((i, q, f"{mark} {hits}/{repeat}", top))
+        print(f"{i:2}. {q}\n    [{target}] {mark} {hits}/{repeat} runs | named: {top}\n", flush=True)
 
-    print(f"\n=== Share-of-Answer for {target!r} (open proxy): {appears}/{len(queries)} ===\n")
-    print(f"| # | Query | {target} | Businesses named |")
+    print(f"\n=== Share-of-Answer for {target!r} (proxy, avg of {repeat} run(s)): {soa:.1f}/{len(queries)} ===\n")
+    print(f"| # | Query | {target} (hits/{repeat}) | Top businesses named |")
     print("|---|---|---|---|")
     for i, q, s, c in rows:
         print(f"| {i} | {q} | {s} | {c} |")
 
-    print(f"\n=== Leaderboard — most AI-recommended businesses across {len(queries)} queries ===")
-    for name, cnt in leaderboard.most_common(15):
-        print(f"  {cnt:2}/{len(queries)}  {name}")
+    print(f"\n=== Leaderboard — avg appearances per 10 queries (across {repeat} run(s)) ===")
+    for name, cnt in leaderboard.most_common(20):
+        print(f"  {cnt / repeat:4.1f}/10  {name}  (raw {cnt}/{repeat * len(queries)})")
 
 
 if __name__ == "__main__":

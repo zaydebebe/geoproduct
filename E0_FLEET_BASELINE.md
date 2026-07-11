@@ -69,6 +69,23 @@
 
 ---
 
+### Positive-control test — Blacklane (does the tool detect a *visible* company?)
+
+Ran the same 10 queries with `--target "Blacklane"`. **Blacklane: 0/10** — a global luxury-chauffeur brand is invisible on hyperlocal Atlanta queries. But the run's leaderboard shows real companies at **2/10**, and the same names recur across independent runs — so the tool detects genuine visibility, and **Grand Fleet's 0/10 is real, not an artifact.**
+
+**Leaderboard (single run; ≥2/10 are cross-run-consistent, 1/10 is noise):**
+
+| Appears | Company |
+|---|---|
+| 2/10 | EarthTran Global Limousine · Chauffeurs Lane · Atlanta Elite Limo · Action Limousine · SUV on Demand |
+| 1/10 | ~20 others (verify before trusting — some are name fragments) |
+
+**Displacement targets (consistent across runs):** EarthTran Global Limousine (leader), Chauffeurs Lane, Around Atlanta Limousine, United Global.
+
+**Strategic read:** local specificity beats brand size — even Blacklane can't win "Atlanta" queries without local entity/review/directory signals. You don't need to out-brand the giants; win *local*. Confirms the strategy's GBP + reviews + directories emphasis.
+
+---
+
 ## Phase B: Optimization (to be done Jan 11–Jul 11 window)
 
 What the evidence says to do (from Pillar 2 / Section B of strategy packet):
